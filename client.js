@@ -436,8 +436,14 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const configForm = ctx.configForms.get("feishu");
         const loadCatalogs = async () => {
+          // DSH 0.3 moved the browser model catalog from remote.session to
+          // remote.models. Older DSH 0.2 instances only have the session one.
+          const modelsRemote = ctx.remote.models ?? ctx.get?.("remote.models");
+          const loadModels = typeof modelsRemote?.catalog === "function"
+            ? () => modelsRemote.catalog()
+            : () => ctx.remote.session.modelCatalog();
           const [modelsResult, permsResult] = await Promise.all([
-            ctx.remote.session.modelCatalog(),
+            loadModels(),
             ctx.remote.permissionPresets.catalog(),
           ]);
           const models = [];

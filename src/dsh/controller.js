@@ -268,7 +268,12 @@ export class DshBridge {
   }
 
   async modelCatalog() {
-    const catalog = await this.controller().modelCatalog();
+    // DSH 0.3 moved the model catalog off the Session controller onto the
+    // dedicated modelController service. Keep the old call for DSH 0.2.x.
+    const modelController = this.ctx.get?.("modelController") ?? this.ctx.modelController;
+    const catalog = typeof modelController?.catalog === "function"
+      ? await modelController.catalog()
+      : await this.controller().modelCatalog();
     const groups = Array.isArray(catalog?.groups) ? catalog.groups : [];
     const models = [];
     for (const group of groups) {

@@ -149,6 +149,68 @@ test("completeText streams a one-shot LLM answer without creating a session", as
   assert.equal(calls[0].messages[0].content[0].text, "hello");
 });
 
+test("DshBridge.modelCatalog uses modelController.catalog on DSH 0.3", async () => {
+  let legacyCalls = 0;
+  const catalog = {
+    default: { provider: "p", model: "m" },
+    groups: [{ id: "p", name: "Provider P", models: [{ id: "m", name: "Model M", description: "demo" }] }],
+    failures: [],
+  };
+  const modelController = {
+    async catalog() {
+      return catalog;
+    },
+  };
+  const controller = {
+    async modelCatalog() {
+      legacyCalls += 1;
+      throw new Error("sessionController.modelCatalog was removed in DSH 0.3");
+    },
+  };
+  const bridge = new DshBridge(
+    {
+      get: (key) => (key === "modelController" ? modelController : key === "sessionController" ? controller : undefined),
+    },
+    { allowedRoots: ["/tmp"], defaultDirectory: "/tmp" },
+    { debug() {}, info() {}, warn() {}, error() {} },
+  );
+  const result = await bridge.modelCatalog();
+  assert.equal(legacyCalls, 0);
+  assert.deepEqual(result.models, [
+    { provider: "p", providerName: "Provider P", model: "m", name: "Model M", description: "demo" },
+  ]);
+  assert.deepEqual(result.default, { provider: "p", model: "m" });
+});
+
+test("DshBridge.modelCatalog falls back to sessionController.modelCatalog on DSH 0.2", async () => {
+  const catalog = {
+    default: { provider: "p", model: "m" },
+    groups: [{ id: "p", name: "Provider P", models: [{ id: "m", name: "Model M" }] }],
+    failures: [{ id: "x", name: "Broken", message: "no key" }],
+  };
+  let legacyCalls = 0;
+  const controller = {
+    async modelCatalog() {
+      legacyCalls += 1;
+      return catalog;
+    },
+  };
+  const bridge = new DshBridge(
+    {
+      get: (key) => (key === "sessionController" ? controller : undefined),
+    },
+    { allowedRoots: ["/tmp"], defaultDirectory: "/tmp" },
+    { debug() {}, info() {}, warn() {}, error() {} },
+  );
+  const result = await bridge.modelCatalog();
+  assert.equal(legacyCalls, 1);
+  assert.deepEqual(result.models, [
+    { provider: "p", providerName: "Provider P", model: "m", name: "Model M", description: undefined },
+  ]);
+  assert.deepEqual(result.default, { provider: "p", model: "m" });
+  assert.equal(result.failures.length, 1);
+});
+
 test("sessionBrief extracts title, summary, last user and assistant text", async () => {
   const query = {
     async readSurface() {

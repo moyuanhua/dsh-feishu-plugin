@@ -67,7 +67,10 @@ NOTICE.md
 `package.json`：
 
 ```json
-"engines": { "dsh": ">=0.2.0-rc.2 <0.3.4" }
+"engines": { "dsh": ">=0.2.0-rc.2 <0.4.0" }
 ```
 
-DSH 出 0.2.x 不用改；出 0.3.4 需要放宽区间后再发版。
+0.2.x 与 0.3.x 共用同一个包：源码里按服务是否存在做运行时分支
+（0.3 的 `modelController.catalog()` / `remote.models.catalog()`，
+0.2 的 `sessionController.modelCatalog()` / `remote.session.modelCatalog()`）。
+DSH 出 0.4.x 时需要验证并放宽区间后再发版。

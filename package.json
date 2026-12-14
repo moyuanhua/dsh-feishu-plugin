@@ -1,6 +1,6 @@
 {
   "name": "dsh-feishu-plugin",
-  "version": "0.5.22",
+  "version": "0.5.23",
   "private": false,
   "description": "Feishu/Lark bridge for DeepSeek Harness (dsh): one Feishu topic = one dsh session, in-card approvals and questions, streaming cards, model and permission switching, Web settings page, long connection with no public endpoint.",
   "type": "module",
@@ -25,7 +25,7 @@
   "license": "MIT",
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.2 <0.3.0"
+    "dsh": ">=0.2.0-rc.2 <0.4.0"
   },
   "main": "lib/index.js",
   "exports": {
